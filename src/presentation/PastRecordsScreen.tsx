@@ -18,7 +18,7 @@ const dateTime = (d: Date) => `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHou
 /**
  * 표현 계층: 내 기록 › 지난 기록. 완성한 나무(#16), 지난 일기·독후감(#32), 최근 수면(#13)
  * 예전 활동 기록 화면 아래에 있던 목록을 활동 화면이 시안대로 나뉘면서 이리로 옮겼다.
- * 시안에서는 열매 팝업(일기 달력, 독서 책 목록, 수면 달력)과 내 기록의 나의 나무로 바뀔 예정이다.
+ * 같은 기록은 메인 화면 "내 활동 기록" 카드(열매 팝업)에서도 볼 수 있다. 나무가 다 자라지 않아도 된다.
  * 일기·독후감 본문은 기기 안 개인 기록 DB에서만 읽어 보여준다.
  */
 export default function PastRecordsScreen({ recorder, engine }: PastRecordsScreenProps) {
