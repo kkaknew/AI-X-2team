@@ -13,6 +13,7 @@ import type { ActivityCode, ActivityRecorder } from '../logic/ActivityRecorder';
 import type { StatsService } from '../logic/StatsService';
 import type { CompletedTree, TreeProgress, WateringEngine } from '../logic/WateringEngine';
 import FruitPopup from './FruitPopup';
+import { FRUIT_STYLE, RECORD_SHORTCUTS } from './fruitView';
 import { FRUIT_TREE_H, FRUIT_TREE_W, FruitTree } from './FruitTree';
 import { ACTIVITY_MENU, toMainView, type MainView } from './mainView';
 import { pastTreeView, wiltPrompt } from './treeHistoryView';
@@ -25,6 +26,7 @@ import {
   dropSvg,
   ErrorMessage,
   fontSize,
+  Fruit,
   Loading,
   radius,
   SvgIcon,
@@ -213,6 +215,7 @@ export default function TreeScreen({
         ) : (
           <>
             <TodayCard todayTypes={todayTypes} onPick={openActivity} />
+            <MyRecordsCard onOpen={setFruit} />
             <View style={styles.primaryRow}>
               {view.primaryAction === 'plant' ? (
                 <Pressable accessibilityRole="button" onPress={onOpenComplete} style={styles.primary}>
@@ -443,6 +446,36 @@ function TodayCard({
   );
 }
 
+/**
+ * 내 활동 기록: 나무가 다 자라지 않아도 지금까지 한 활동을 본다.
+ * 누르면 열매 팝업과 같은 화면(산책·명상 누적, 일기 달력, 독서 책장, 수면 달력)이 열린다.
+ */
+function MyRecordsCard({ onOpen }: { onOpen: (code: ActivityCode) => void }) {
+  return (
+    <View style={styles.card}>
+      <View style={styles.todayHeader}>
+        <Text style={styles.todayTitle}>내 활동 기록</Text>
+        <Text style={styles.todayHint}>눌러서 다시 보기</Text>
+      </View>
+      <View style={styles.recordRow}>
+        {RECORD_SHORTCUTS.map((r) => (
+          <Pressable
+            key={r.code}
+            accessibilityRole="button"
+            accessibilityLabel={`${r.label} 기록 보기`}
+            onPress={() => onOpen(r.code)}
+            style={[styles.recordButton, { backgroundColor: FRUIT_STYLE[r.code].tint }]}
+          >
+            <Fruit type={r.code} scale={0.4} />
+            <Text style={styles.recordLabel}>{r.label}</Text>
+            <Text style={styles.recordHint}>{r.hint}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function ActivitySheet({
   open,
   onClose,
@@ -619,6 +652,16 @@ const styles = StyleSheet.create({
   todayButtonDone: { borderColor: colors.border, backgroundColor: colors.surface },
   todayLabel: { fontSize: fontSize.caption, fontWeight: weight.medium, color: colors.textMuted },
   todayAction: { fontSize: fontSize.small, fontWeight: weight.bold, color: colors.text },
+  recordRow: { flexDirection: 'row', gap: 6 },
+  recordButton: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 10,
+    borderRadius: radius.inner,
+  },
+  recordLabel: { fontSize: fontSize.caption, fontWeight: weight.bold, color: colors.text },
+  recordHint: { fontSize: fontSize.small, color: colors.textMuted },
 
   primaryRow: { alignItems: 'center', paddingTop: 10 },
   primary: {

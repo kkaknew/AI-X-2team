@@ -1,3 +1,5 @@
+import path from 'node:path';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, test } from 'node:test';
@@ -20,6 +22,8 @@ import {
   shiftMonth,
   totalsView,
   writingsByDay,
+  FRUIT_STYLE,
+  RECORD_SHORTCUTS,
 } from '../presentation/fruitView.ts';
 
 /**
@@ -231,5 +235,26 @@ describe('열매 팝업 글자와 달력', () => {
     assert.deepEqual(bookPage(books, 2), { items: [12], page: 2, pages: 2 });
     assert.equal(bookPage(books, 9).page, 2);
     assert.deepEqual(bookPage([], 1), { items: [], page: 1, pages: 1 });
+  });
+});
+
+describe('메인 "내 활동 기록" 카드 (나무가 다 자라지 않아도 기록 보기)', () => {
+  test('활동 5종 버튼이 시안 순서대로 있고, 각 열매 팝업 스타일이 있다', () => {
+    assert.deepEqual(
+      RECORD_SHORTCUTS.map((r) => r.code),
+      ['walk', 'meditation', 'diary', 'reading', 'sleep'],
+    );
+    for (const r of RECORD_SHORTCUTS) {
+      assert.ok(FRUIT_STYLE[r.code], `${r.code} 팝업 스타일이 있어야 한다`);
+      assert.ok(r.label && r.hint);
+    }
+  });
+
+  test('메인 화면은 다 자랐는지와 관계없이 카드를 보여주고, 누르면 열매 팝업을 연다', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'presentation', 'TreeScreen.tsx'), 'utf8');
+    assert.match(src, /<MyRecordsCard onOpen=\{setFruit\} \/>/);
+    const i = src.indexOf('<MyRecordsCard');
+    const block = src.slice(src.lastIndexOf('{pastTree ?', i), i);
+    assert.doesNotMatch(block, /showFruits|isFinalStage/, '다 자랐을 때만 보이면 안 된다');
   });
 });

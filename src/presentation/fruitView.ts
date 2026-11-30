@@ -22,6 +22,18 @@ export const FRUIT_STYLE: Record<ActivityCode, FruitStyle> = {
   sleep: { title: '수면 열매', tint: '#eef0fa', color: '#7e8cc9' },
 };
 
+/**
+ * 메인 화면 "내 활동 기록" 카드의 버튼 5개 (활동 5종 순서).
+ * 나무가 다 자라지 않아도 이 버튼으로 열매 팝업과 같은 기록 화면(일기 달력, 독서 책장 등)을 연다.
+ */
+export const RECORD_SHORTCUTS: { code: ActivityCode; label: string; hint: string }[] = [
+  { code: 'walk', label: '산책', hint: '횟수·거리' },
+  { code: 'meditation', label: '명상', hint: '횟수·시간' },
+  { code: 'diary', label: '일기', hint: '쓴 일기' },
+  { code: 'reading', label: '독서', hint: '독후감' },
+  { code: 'sleep', label: '수면', hint: '잔 시간' },
+];
+
 /** 산책·명상 열매의 누적 문구 */
 export function totalsView(
   type: 'walk' | 'meditation',
